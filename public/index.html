@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group 7 Admin Portal</title>
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #eef6f1 0%, #f8fbff 100%);
+            --surface: #ffffff;
+            --primary: #1f6f43;
+            --primary-dark: #14492c;
+            --danger: #b3261e;
+            --accent: #155fa0;
+            --text: #22313f;
+            --muted: #60707d;
+            --border: #d8e1e6;
+            --shadow: 0 18px 40px rgba(25, 42, 46, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 32px 18px 48px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2rem, 3vw, 3rem);
+            color: var(--primary-dark);
+        }
+
+        .hero p {
+            margin: 0 auto;
+            max-width: 780px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            border-top: 6px solid var(--primary);
+        }
+
+        .card.reject {
+            border-top-color: var(--danger);
+        }
+
+        .card.payout {
+            border-top-color: var(--accent);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .meta {
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #fbfcfd;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .inline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 999px;
+            color: white;
+            background: var(--primary);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 10px 20px rgba(31, 111, 67, 0.18);
+        }
+
+        .reject button {
+            background: var(--danger);
+            box-shadow: 0 10px 20px rgba(179, 38, 30, 0.16);
+        }
+
+        .payout button {
+            background: var(--accent);
+            box-shadow: 0 10px 20px rgba(21, 95, 160, 0.16);
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .note {
+            margin-top: 22px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px dashed var(--border);
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            background: rgba(20, 73, 44, 0.08);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 640px) {
+            .inline {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="hero">
+            <h1>Admin Management Dashboard</h1>
+            <p>
+                The backend now validates the assigned admin role before each transaction, checks the required application details,
+                stores rejection reasons, and builds payouts from recorded monthly sales instead of manual gross-sales input.
+            </p>
+        </section>
+
+        <section class="grid">
+            <div class="card">
+                <h2>Approve Restaurant</h2>
+                <p class="meta">Checks that the application is still pending, has owner and permit details, and then publishes it to the official restaurants table.</p>
+                <form action="/approve-restaurant" method="post">
+                    <label for="applicationId">Application ID</label>
+                    <input id="applicationId" type="number" name="applicationId" placeholder="200006" required>
+
+                    <label for="restaurantId">New Restaurant ID</label>
+                    <input id="restaurantId" type="number" name="restaurantId" placeholder="300003" required>
+
+                    <label for="restaurantAccountNumber">Restaurant Account Number</label>
+                    <input id="restaurantAccountNumber" type="text" name="accountNumber" placeholder="ACCT-77777" required>
+
+                    <button type="submit">Approve and Publish Restaurant</button>
+                </form>
+            </div>
+
+            <div class="card reject">
+                <h2>Reject Restaurant</h2>
+                <p class="meta">Rejects only pending applications and saves the rejection reason directly into the application record.</p>
+                <form action="/reject-restaurant" method="post">
+                    <label for="rejectApplicationId">Application ID</label>
+                    <input id="rejectApplicationId" type="number" name="applicationId" placeholder="200005" required>
+
+                    <label for="reason">Rejection Reason</label>
+                    <textarea id="reason" name="reason" placeholder="Incomplete business permit" required></textarea>
+
+                    <button type="submit">Reject Application</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Approve Rider</h2>
+                <p class="meta">Validates the rider record, license number, and vehicle details before creating an active rider account.</p>
+                <form action="/approve-rider" method="post">
+                    <label for="onboardId">Onboarding ID</label>
+                    <input id="onboardId" type="number" name="onboardId" placeholder="400002" required>
+
+                    <label for="riderId">New Rider ID</label>
+                    <input id="riderId" type="number" name="riderId" placeholder="500002" required>
+
+                    <label for="riderAccountNumber">Rider Account Number</label>
+                    <input id="riderAccountNumber" type="text" name="accountNumber" placeholder="BNK-98765" required>
+
+                    <button type="submit">Approve Rider</button>
+                </form>
+            </div>
+
+            <div class="card payout">
+                <h2>Generate Monthly Payout</h2>
+                <p class="meta">Sums the restaurant's sales from <code>restaurant_sales</code> for the selected month and inserts the completed settlement record.</p>
+                <form action="/process-payout" method="post">
+                    <label for="payoutRestaurantId">Restaurant ID</label>
+                    <input id="payoutRestaurantId" type="number" name="restaurantId" placeholder="300001" required>
+
+                    <label for="payoutPeriod">Payout Period</label>
+                    <input id="payoutPeriod" type="month" name="payoutPeriod" value="2026-04" required>
+
+                    <label for="commissionPercent">Commission Percentage</label>
+                    <input id="commissionPercent" type="number" name="commissionPercent" value="15" step="0.01" required>
+
+                    <button type="submit">Process Payout</button>
+                </form>
+            </div>
+        </section>
+
+        <div class="note">
+            Run the base schema first, then run <code>sql/upgrade_workflows.sql</code> to add rejection-reason storage and the
+            <code>restaurant_sales</code> table used by payouts. Database credentials should come from <code>DB_URL</code>,
+            <code>DB_USERNAME</code>, and <code>DB_PASSWORD</code> in the terminal where you start the server.
+        </div>
+    </div>
+</body>
+</html>
